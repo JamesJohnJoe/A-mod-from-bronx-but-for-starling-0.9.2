@@ -124,7 +124,7 @@ jobs:
               '  fi',
           ]
           lines[matches[0] + 1:matches[0] + 1] = addition
-          helper.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+          helper.write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
 
       - name: Compile-check the native bundle against Starling 0.9.2
