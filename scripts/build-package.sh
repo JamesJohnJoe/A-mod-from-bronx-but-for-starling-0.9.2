@@ -5,6 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 UPSTREAM_DIR="${UPSTREAM_DIR:-$ROOT/upstream}"
 OUT_DIR="${OUT_DIR:-$ROOT/dist}"
 CONTENT_DIR="$OUT_DIR/content"
+STARLING_REV="2354d6bb3a5d31d070ffe64a67fe27e5e7c5b2dc"
 STARLING_MIXINS_REV="5a64af938ec86b00d53d16a408aabc0038fb3e57"
 
 fail() { echo "build-package: $*" >&2; exit 1; }
@@ -30,19 +31,72 @@ cp -a "$UPSTREAM_DIR/orbital-sounds/assets/orbital/sounds/." "$CONTENT_DIR/asset
 cp "$UPSTREAM_DIR/LICENSE" "$CONTENT_DIR/assets/orbital/license.txt"
 
 echo "Pinning the package to Starling's native-mod toolchain..."
-python3 - "$UPSTREAM_DIR/native/package.py" "$STARLING_MIXINS_REV" <<'PY'
+python3 - "$UPSTREAM_DIR/native/package.py" "$STARLING_MIXINS_REV" "$STARLING_REV" <<'PY'
 import pathlib, re, sys
-path = pathlib.Path(sys.argv[1])
-revision = sys.argv[2]
-source = path.read_text(encoding="utf-8")
-updated, count = re.subn(
-    r'(?m)^MIXINS = "[0-9a-f]{40}"$',
-    f'MIXINS = "{revision}"',
-    source,
+
+package_path = pathlib.Path(sys.argv[1])
+mixins_revision, starling_revision = sys.argv[2:]
+package_source = package_path.read_text(encoding="utf-8")
+package_source, package_count = re.subn(
+    r'(?m)^MIXINS = "[0-9a-f]{40}"
+
+echo "Packaging orbital.hnmod..."
+python3 "$UPSTREAM_DIR/native/package.py" "$CONTENT_DIR" "$OUT_DIR"
+[ -s "$OUT_DIR/orbital.hnmod" ] || fail "package.py did not create orbital.hnmod"
+
+cat > "$OUT_DIR/build-info.txt" <<EOF
+package=orbital.hnmod
+upstream_repository=https://github.com/Stink-O/orbital-laser
+upstream_tag=v0.5.13
+starling_version=0.9.2
+starling_commit=2354d6bb3a5d31d070ffe64a67fe27e5e7c5b2dc
+starling_mixins_revision=$STARLING_MIXINS_REV
+native_feature_baseline=0.5.12
+EOF
+
+rm -rf "$CONTENT_DIR"
+echo "Created $OUT_DIR/orbital.hnmod"
+,
+    f'MIXINS = "{mixins_revision}"',
+    package_source,
 )
-if count != 1:
-    raise SystemExit(f"expected exactly one MIXINS pin in {path}, found {count}")
-path.write_text(updated, encoding="utf-8")
+if package_count != 1:
+    raise SystemExit(
+        f"expected exactly one MIXINS pin in {package_path}, found {package_count}"
+    )
+package_path.write_text(package_source, encoding="utf-8")
+
+# The tested revision must be the revision recorded inside the shipped .hnmod too.
+manifest_path = package_path.parent / "mixins" / "orbital" / "horizon-mixin.toml"
+manifest = manifest_path.read_text(encoding="utf-8")
+manifest, horizon_count = re.subn(
+    r'(?m)^horizon_revision = "[0-9a-f]{40}"
+
+echo "Packaging orbital.hnmod..."
+python3 "$UPSTREAM_DIR/native/package.py" "$CONTENT_DIR" "$OUT_DIR"
+[ -s "$OUT_DIR/orbital.hnmod" ] || fail "package.py did not create orbital.hnmod"
+
+cat > "$OUT_DIR/build-info.txt" <<EOF
+package=orbital.hnmod
+upstream_repository=https://github.com/Stink-O/orbital-laser
+upstream_tag=v0.5.13
+starling_version=0.9.2
+starling_commit=2354d6bb3a5d31d070ffe64a67fe27e5e7c5b2dc
+starling_mixins_revision=$STARLING_MIXINS_REV
+native_feature_baseline=0.5.12
+EOF
+
+rm -rf "$CONTENT_DIR"
+echo "Created $OUT_DIR/orbital.hnmod"
+,
+    f'horizon_revision = "{starling_revision}"',
+    manifest,
+)
+if horizon_count != 1:
+    raise SystemExit(
+        f"expected exactly one horizon_revision pin in {manifest_path}, found {horizon_count}"
+    )
+manifest_path.write_text(manifest, encoding="utf-8")
 PY
 
 echo "Packaging orbital.hnmod..."
