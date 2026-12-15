@@ -111,18 +111,20 @@ jobs:
           from pathlib import Path
 
           helper = Path("starling/tools/starling/hnmod_compat.sh")
-          source = helper.read_text(encoding="utf-8")
-          needle = '''  rsync -r --checksum --delete --exclude /target/ --exclude "/$manifest" \\\n    --exclude /crates/sunrise-android/plan-stub.rs --exclude /native-hooks.json "$1/" "$build/"\n'''
-          replacement = needle + '''  telemetry_sidecar="crates/sunrise-client/src/benchmark_retention.rs"
-          if [ ! -f "$build/$telemetry_sidecar" ]; then
-            [ -f "$source/$telemetry_sidecar" ] || fail "pinned Starling source is missing $telemetry_sidecar"
-            mkdir -p "$build/$(dirname "$telemetry_sidecar")"
-            cp "$source/$telemetry_sidecar" "$build/$telemetry_sidecar"
-          fi
-'''
-          if source.count(needle) != 1:
-              raise SystemExit("Could not find the expected hnmod_compat.sh workspace-sync block")
-          helper.write_text(source.replace(needle, replacement), encoding="utf-8")
+          lines = helper.read_text(encoding="utf-8").splitlines()
+          matches = [i for i, line in enumerate(lines) if line.rstrip().endswith('"$1/" "$build/"')]
+          if len(matches) != 1:
+              raise SystemExit("Could not find the expected hnmod_compat.sh workspace-sync line")
+          addition = [
+              '  telemetry_sidecar="crates/sunrise-client/src/benchmark_retention.rs"',
+              '  if [ ! -f "$build/$telemetry_sidecar" ]; then',
+              '    [ -f "$source/$telemetry_sidecar" ] || fail "pinned Starling source is missing $telemetry_sidecar"',
+              '    mkdir -p "$build/$(dirname "$telemetry_sidecar")"',
+              '    cp "$source/$telemetry_sidecar" "$build/$telemetry_sidecar"',
+              '  fi',
+          ]
+          lines[matches[0] + 1:matches[0] + 1] = addition
+          helper.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
           PY
 
       - name: Compile-check the native bundle against Starling 0.9.2
