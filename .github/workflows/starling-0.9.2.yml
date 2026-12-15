@@ -101,6 +101,30 @@ jobs:
           checker.write_text(source.replace(old, new), encoding="utf-8")
           PY
 
+      - name: Preserve the Starling 0.9.2 telemetry sidecar in the compatibility workspace
+        shell: bash
+        run: |
+          # The pinned 0.9.2 source tracks this module beside telemetry.rs. Restore it
+          # from the exact checked-out commit if the compatibility helper's rsync stage
+          # omits it; otherwise the vanilla control fails before Orbital is examined.
+          python3 - <<'PY'
+          from pathlib import Path
+
+          helper = Path("starling/tools/starling/hnmod_compat.sh")
+          source = helper.read_text(encoding="utf-8")
+          needle = '''  rsync -r --checksum --delete --exclude /target/ --exclude "/$manifest" \\\n    --exclude /crates/sunrise-android/plan-stub.rs --exclude /native-hooks.json "$1/" "$build/"\n'''
+          replacement = needle + '''  telemetry_sidecar="crates/sunrise-client/src/benchmark_retention.rs"
+          if [ ! -f "$build/$telemetry_sidecar" ]; then
+            [ -f "$source/$telemetry_sidecar" ] || fail "pinned Starling source is missing $telemetry_sidecar"
+            mkdir -p "$build/$(dirname "$telemetry_sidecar")"
+            cp "$source/$telemetry_sidecar" "$build/$telemetry_sidecar"
+          fi
+'''
+          if source.count(needle) != 1:
+              raise SystemExit("Could not find the expected hnmod_compat.sh workspace-sync block")
+          helper.write_text(source.replace(needle, replacement), encoding="utf-8")
+          PY
+
       - name: Compile-check the native bundle against Starling 0.9.2
         shell: bash
         run: |
