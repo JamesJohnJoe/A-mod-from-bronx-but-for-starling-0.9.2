@@ -83,6 +83,24 @@ jobs:
         run: |
           UPSTREAM_DIR="$GITHUB_WORKSPACE/upstream" OUT_DIR="$GITHUB_WORKSPACE/dist" bash scripts/build-package.sh
 
+      - name: Align compatibility checker with Starling 0.9.2 crate root
+        shell: bash
+        run: |
+          # Starling 0.9.2 changed sunrise-client/src/lib.rs from the old cfg_attr
+          # to a plain forbid(unsafe_code) crate attribute. The bundled checker still
+          # expects the old line before stripping it for horizon-mixins planning.
+          python3 - <<'PY'
+          from pathlib import Path
+
+          checker = Path("starling/tools/starling/hnmod_compat.sh")
+          source = checker.read_text(encoding="utf-8")
+          old = "lib_attr='#![cfg_attr(not(target_os = \"android\"), forbid(unsafe_code))]'"
+          new = "lib_attr='#![forbid(unsafe_code)]'"
+          if source.count(old) != 1:
+              raise SystemExit("Starling compatibility checker no longer has the expected legacy crate-attribute guard")
+          checker.write_text(source.replace(old, new), encoding="utf-8")
+          PY
+
       - name: Compile-check the native bundle against Starling 0.9.2
         shell: bash
         run: |
