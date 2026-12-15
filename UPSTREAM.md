@@ -4,6 +4,7 @@
 - Reference Starling release: https://github.com/BRONX-BR01/starling/releases/tag/orbital-dev8
 - Reference asset: https://github.com/BRONX-BR01/starling/releases/download/orbital-dev8/orbital-laser-0.5.13.hmod
 - Reference asset SHA-256: `c2798798817924fdcabc2fcaed182e088bad6c68098bd6806ea8c7d3f066977a`
+- Archived byte-for-byte in this repository: `assets/reference/orbital-laser-0.5.13.hmod`
 
 - Original project: https://github.com/Stink-O/orbital-laser
 - Source tag: `v0.5.13`
