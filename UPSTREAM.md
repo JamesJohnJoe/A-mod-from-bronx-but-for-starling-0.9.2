@@ -1,5 +1,10 @@
 # Upstream and target pins
 
+- Reference package publisher: BRONX-BR01
+- Reference Starling release: https://github.com/BRONX-BR01/starling/releases/tag/orbital-dev8
+- Reference asset: https://github.com/BRONX-BR01/starling/releases/download/orbital-dev8/orbital-laser-0.5.13.hmod
+- Reference asset SHA-256: `c2798798817924fdcabc2fcaed182e088bad6c68098bd6806ea8c7d3f066977a`
+
 - Original project: https://github.com/Stink-O/orbital-laser
 - Source tag: `v0.5.13`
 - Tag commit: `557a22635861b145534cb0c735ec697389a5fefd`
