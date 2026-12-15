@@ -92,7 +92,7 @@ jobs:
           cat "$RUNNER_TEMP/compat/check.tsv"
           # The compatibility helper records mod failures in check.tsv but intentionally
           # returns success after per-mod failures; enforce the expected rows here.
-          awk -F '\\t' '
+          awk -F '\t' '
             $1 == "_control" && $2 == "ok" { control_ok = 1 }
             $1 == "orbital" && $2 == "ok" { orbital_ok = 1 }
             $1 != "" && $2 != "ok" { failed = 1 }
