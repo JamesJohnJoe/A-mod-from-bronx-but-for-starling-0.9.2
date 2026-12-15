@@ -1,5 +1,7 @@
 # Orbital Laser for Starling 0.9.2
 
+The reference package is the exact `orbital-laser-0.5.13.hmod` asset published by **BRONX-BR01** in the [orbital-dev8 Starling release](https://github.com/BRONX-BR01/starling/releases/tag/orbital-dev8). The build pipeline verifies its SHA-256 before producing the native Starling package.
+
 A reproducible Starling 0.9.2 port/build of **Orbital Laser** for Android arm64.
 
 This repository packages the upstream native Orbital Laser implementation as a `.hnmod` file, then checks its native mixins against the Starling 0.9.2 source. Starling imports `.hnmod` files into `sunrise-native-mods/`; the native code is compiled for the installed Starling build when the player uses Starling's Native Mods build action.
