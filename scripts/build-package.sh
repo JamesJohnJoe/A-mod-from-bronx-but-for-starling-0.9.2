@@ -72,6 +72,9 @@ starling_version=0.9.2
 starling_commit=2354d6bb3a5d31d070ffe64a67fe27e5e7c5b2dc
 starling_mixins_revision=$STARLING_MIXINS_REV
 native_feature_baseline=0.5.12
+reference_release=https://github.com/BRONX-BR01/starling/releases/tag/orbital-dev8
+reference_package=https://github.com/BRONX-BR01/starling/releases/download/orbital-dev8/orbital-laser-0.5.13.hmod
+reference_package_sha256=c2798798817924fdcabc2fcaed182e088bad6c68098bd6806ea8c7d3f066977a
 EOF
 
 rm -rf "$CONTENT_DIR"
