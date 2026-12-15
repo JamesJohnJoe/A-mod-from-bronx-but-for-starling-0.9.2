@@ -7,10 +7,12 @@ on:
       - ".github/workflows/starling-0.9.2.yml"
       - "scripts/**"
       - "UPSTREAM.md"
+      - "README.md"
+      - "CREDITS.md"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-and-check:
@@ -23,7 +25,7 @@ jobs:
       - name: Check out this port repository
         uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Check out Orbital Laser upstream v0.5.13
         uses: actions/checkout@v4
@@ -102,6 +104,24 @@ jobs:
                   raise SystemExit("BRONX reference package identity/version did not match orbital 0.5.13")
               print(f"Verified BRONX reference: {manifest['name']} {manifest['version']}; {len(names)} archive entries")
           PY
+
+      - name: Archive the verified BRONX-BR01 reference package
+        shell: bash
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "Run this archive step from main; current ref is $GITHUB_REF." >&2
+            exit 1
+          fi
+          install -D -m 0644 "$RUNNER_TEMP/orbital-laser-0.5.13.hmod" assets/reference/orbital-laser-0.5.13.hmod
+          git add -- assets/reference/orbital-laser-0.5.13.hmod
+          if git diff --cached --quiet; then
+            echo "The archived BRONX-BR01 reference package is already up to date."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Add BRONX-BR01 Orbital Laser 0.5.13 reference package"
+            git push origin HEAD:main
+          fi
 
       - name: Assemble and package Orbital Laser
         shell: bash
