@@ -1,0 +1,99 @@
+name: Starling 0.9.2 compatibility build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/starling-0.9.2.yml"
+      - "scripts/**"
+      - "UPSTREAM.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-check:
+    name: Package and ARM64 compatibility check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      CARGO_BUILD_JOBS: "3"
+      NATIVE_CACHE: ${{ runner.temp }}/starling-native-cache
+      WORK: ${{ runner.temp }}/starling-native-work
+      CARGO_TARGET_DIR: ${{ runner.temp }}/starling-cargo-target
+    steps:
+      - name: Check out this port repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check out Orbital Laser upstream v0.5.13
+        uses: actions/checkout@v4
+        with:
+          repository: Stink-O/orbital-laser
+          ref: v0.5.13
+          path: upstream
+          persist-credentials: false
+
+      - name: Check out Starling 0.9.2 source
+        uses: actions/checkout@v4
+        with:
+          repository: BRONX-BR01/starling
+          ref: 2354d6bb3a5d31d070ffe64a67fe27e5e7c5b2dc
+          path: starling
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Android NDK
+        shell: bash
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+
+      - name: Install the Starling Rust toolchain and cargo-ndk
+        shell: bash
+        run: |
+          bash starling/tools/ci/rustup_install.sh --profile minimal --component rust-src --target aarch64-linux-android
+          cargo install cargo-ndk --version 3.5.4 --locked
+
+      - name: Allocate build workspace
+        shell: bash
+        run: |
+          base="$RUNNER_TEMP"
+          if [ -d /mnt ] && sudo mkdir -p /mnt/starling-port && sudo chown "$USER" /mnt/starling-port; then
+            base=/mnt/starling-port
+          fi
+          mkdir -p "$base"
+          echo "WORK=$base/work" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_DIR=$base/target" >> "$GITHUB_ENV"
+          df -h / "$base"
+
+      - name: Assemble and package Orbital Laser
+        shell: bash
+        run: |
+          UPSTREAM_DIR="$GITHUB_WORKSPACE/upstream" OUT_DIR="$GITHUB_WORKSPACE/dist" bash scripts/build-package.sh
+
+      - name: Compile-check the native bundle against Starling 0.9.2
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/mods"
+          cp -a upstream/native/mixins/orbital "$RUNNER_TEMP/mods/orbital"
+          bash starling/tools/starling/hnmod_compat.sh starling "$RUNNER_TEMP/mods" "$RUNNER_TEMP/compat" orbital
+          cat "$RUNNER_TEMP/compat/check.tsv"
+
+      - name: Upload the package and compatibility logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orbital-laser-starling-0.9.2-arm64
+          path: |
+            dist/orbital.hnmod
+            dist/build-info.txt
+            ${{ runner.temp }}/compat/
+          if-no-files-found: warn
+          retention-days: 30
