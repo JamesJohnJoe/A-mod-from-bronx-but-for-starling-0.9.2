@@ -15,13 +15,10 @@ permissions:
 jobs:
   build-and-check:
     name: Package and ARM64 compatibility check
-    runs-on: ubuntu-24.04
-    timeout-minutes: 360
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
     env:
       CARGO_BUILD_JOBS: "3"
-      NATIVE_CACHE: ${{ runner.temp }}/starling-native-cache
-      WORK: ${{ runner.temp }}/starling-native-work
-      CARGO_TARGET_DIR: ${{ runner.temp }}/starling-cargo-target
     steps:
       - name: Check out this port repository
         uses: actions/checkout@v4
@@ -69,6 +66,7 @@ jobs:
             base=/mnt/starling-port
           fi
           mkdir -p "$base"
+          echo "NATIVE_CACHE=$base/native-cache" >> "$GITHUB_ENV"
           echo "WORK=$base/work" >> "$GITHUB_ENV"
           echo "CARGO_TARGET_DIR=$base/target" >> "$GITHUB_ENV"
           df -h / "$base"
