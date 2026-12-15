@@ -1,16 +1,19 @@
-# Orbital Laser for Starling 0.9.2
+# Orbital Laser — Starling 0.9.2 Native Build
 
-The reference package is the exact `orbital-laser-0.5.13.hmod` asset published by **BRONX-BR01** in the [orbital-dev8 Starling release](https://github.com/BRONX-BR01/starling/releases/tag/orbital-dev8). The build pipeline verifies its SHA-256 before producing the native Starling package.
+This repository builds a **native Starling 0.9.2** package for Orbital Laser, targeting Android ARM64.
 
-A reproducible Starling 0.9.2 port/build of **Orbital Laser** for Android arm64.
+The original Orbital Laser mod and its mod API were created by **Stink-O**. **BRONX-BR01** published the Starling/Horizon Android test build and the reference `orbital-laser-0.5.13.hmod` package used by this project to verify the original release. This repository is an independent native compatibility/build integration; it is not the original mod or an official BRONX-BR01 release.
 
-This repository packages the upstream native Orbital Laser implementation as a `.hnmod` file, then checks its native mixins against the Starling 0.9.2 source. Starling imports `.hnmod` files into `sunrise-native-mods/`; the native code is compiled for the installed Starling build when the player uses Starling's Native Mods build action.
+## Which file should I install?
+
+- **For Starling 0.9.2:** use the generated native `orbital.hnmod` from this repository's successful **Starling 0.9.2 compatibility build** workflow. The download is provided as a GitHub Actions artifact.
+- **Original BRONX-BR01 reference file:** [Download `orbital-laser-0.5.13.hmod`](https://github.com/BRONX-BR01/starling/releases/download/orbital-dev8/orbital-laser-0.5.13.hmod). This is the original Horizon/WebAssembly `.hmod` package, **not** the native `.hnmod` build for Starling 0.9.2. Do not put this reference file in `sunrise-native-mods/`.
 
 ## Build status
 
 The GitHub Actions workflow **Starling 0.9.2 compatibility build** assembles `orbital.hnmod` and runs Starling's own `hnmod_compat.sh` ARM64 compile check. Download the `orbital-laser-starling-0.9.2-arm64` artifact from a successful workflow run.
 
-A green check means the native code compiled against the pinned Starling source. It is not a substitute for an in-game test on a physical phone. Do not treat an artifact from a failed workflow as a compatible release.
+A green check means the native code compiled against the pinned Starling source. It is not a substitute for an in-game test on a physical phone. Do not install an artifact from a failed workflow.
 
 ## Important version note
 
@@ -43,4 +46,8 @@ The GitHub Actions workflow performs the additional Starling ARM64 compatibility
 
 ## Credits and licensing
 
-Orbital Laser is by **Stink-O**. Its source is available at [Stink-O/orbital-laser](https://github.com/Stink-O/orbital-laser) and is licensed under MIT. This repository contains the Starling build/packaging integration; the workflow fetches the pinned upstream source rather than claiming authorship of the original mod. The upstream MIT license is included in the generated package.
+- **Stink-O** — original Orbital Laser mod, mod API, and upstream native implementation. Source: [Stink-O/orbital-laser](https://github.com/Stink-O/orbital-laser). Licensed under MIT.
+- **BRONX-BR01** — Starling/Horizon Android test build and publisher of the reference `orbital-laser-0.5.13.hmod` package. Source/release: [BRONX-BR01/starling — orbital-dev8](https://github.com/BRONX-BR01/starling/releases/tag/orbital-dev8).
+- **JamesJohnJoe** — this repository's Starling 0.9.2 native build and compatibility-workflow integration.
+
+See [CREDITS.md](CREDITS.md) and [UPSTREAM.md](UPSTREAM.md) for the attribution and source pins.
